@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijital Kartvizit</title>
+    <!-- İkonlar için FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --accent: #007bff;
+            --accent-hover: #0056b3;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; padding: 20px; }
+        .container { max-width: 400px; width: 100%; background-color: var(--card-bg); border-radius: 20px; padding: 30px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .profile-img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 3px solid var(--accent); margin-bottom: 15px; }
+        .name { font-size: 24px; font-weight: bold; margin-bottom: 5px; }
+        .title { font-size: 14px; color: var(--accent); margin-bottom: 20px; font-weight: 500; }
+        .about { font-size: 14px; color: var(--text-muted); line-height: 1.6; margin-bottom: 25px; background: #2a2a2a; padding: 15px; border-radius: 12px; text-align: left; }
+        
+        .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; text-decoration: none; font-weight: bold; color: var(--text-main); background-color: #333; transition: 0.3s; border: none; cursor: pointer; font-size: 15px; }
+        .btn i { margin-right: 10px; font-size: 18px; }
+        .btn:hover { background-color: #444; transform: translateY(-2px); }
+        
+        .btn-primary { background-color: var(--accent); }
+        .btn-primary:hover { background-color: var(--accent-hover); }
+        
+        .btn-whatsapp { background-color: #25D366; }
+        .btn-whatsapp:hover { background-color: #20bd5a; }
+
+        #toast { visibility: hidden; min-width: 200px; background-color: #4caf50; color: #fff; text-align: center; border-radius: 8px; padding: 12px; position: fixed; z-index: 1; left: 50%; bottom: 30px; transform: translateX(-50%); font-size: 14px; }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+        @keyframes fadeout { from {bottom: 30px; opacity: 1;} to {bottom: 0; opacity: 0;} }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- PROFİL FOTOĞRAFI: İnternetteki bir fotoğrafının linkini koyabilir veya dosyayı yükleyebilirsin -->
+        <img src="profil.jpeg" alt="Profil Fotoğrafı" class="profile-img">
+        
+        <h1 class="name">Halil İbrahim Seyfi</h1>
+        <p class="title">Bilgisayar Mühendisi</p>
+        
+        <div class="about">
+          26 Haziran 2005'te Kırıkkale'de dünyaya geldim.Çocukluktan beri sürekli öğrenmeye ve kendimi geliştirmeye açığım. Teknolojiye karşı ilgim yüksektir ve yeni beceriler edinmeye meraklıyım.İş disiplini, sorumluluk bilinci ve zaman yönetimi konularında kendimi geliştirmiş biriyim.  
+        </div>
+
+        <!-- REHBERE EKLE (Sadece İsim ve Numara) -->
+        <button class="btn btn-primary" onclick="downloadVCard()">
+            <i class="fa-solid fa-user-plus"></i> Rehbere Ekle
+        </button>
+
+        <!-- WHATSAPP -->
+        <a href="https://wa.me/905369576671" class="btn btn-whatsapp" target="_blank">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp'tan Yaz
+        </a>
+
+        <!-- E-POSTA -->
+        <a href="mailto:halilibrahimseyfi6671@gmail.com" class="btn">
+            <i class="fa-solid fa-envelope"></i> E-Posta Gönder
+        </a>
+
+        <!-- GITHUB -->
+        <a href="https://github.com/Halil199" class="btn" target="_blank">
+            <i class="fa-brands fa-github"></i> GitHub
+        </a>
+
+        <!-- INSTAGRAM -->
+        <a href="https://instagram.com/halilibrahimseyfi" class="btn" target="_blank">
+            <i class="fa-brands fa-instagram"></i> Instagram
+        </a>
+
+        <!-- IBAN KOPYALA -->
+        <button class="btn" onclick="copyIBAN()">
+            <i class="fa-solid fa-building-columns"></i> IBAN Kopyala
+        </button>
+    </div>
+
+    <!-- Bildirim Mesajı -->
+    <div id="toast">IBAN Kopyalandı!</div>
+
+    <script>
+        // KENDİ BİLGİLERİNİ BURAYA YAZ
+        const kisiBilgileri = {
+            isim: "Halil İbrahim Seyfi",
+            telefon: "+905369576671",
+            iban: "TR62 0001 5001 5800 7321 3536 71"
+        };
+
+        // Rehbere Ekleme Fonksiyonu (Sadece İsim ve Telefon)
+        function downloadVCard() {
+            const vcard = "BEGIN:VCARD\nVERSION:3.0\nFN:" + kisiBilgileri.isim + "\nTEL;TYPE=CELL:" + kisiBilgileri.telefon + "\nEND:VCARD";
+            const blob = new Blob([vcard], { type: "text/vcard" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.download = "kisi.vcf";
+            a.href = url;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // IBAN Kopyalama Fonksiyonu
+        function copyIBAN() {
+            navigator.clipboard.writeText(kisiBilgileri.iban).then(() => {
+                const toast = document.getElementById("toast");
+                toast.className = "show";
+                setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+            });
+        }
+    </script>
+</body>
+</html>
